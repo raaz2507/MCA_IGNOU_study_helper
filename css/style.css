@@ -1,0 +1,175 @@
+@import url("./base.css");
+
+
+body {
+				background-color: darkgrey;
+			}
+			.page {
+				width: 148mm;
+				border: 1px solid black;
+				border-radius: 5px;
+				box-shadow: 2px 2px 5px -3px black;
+				margin: 0 auto 5px;
+				padding: 2rem 3rem 2rem;
+				background-color: bisque;
+			}
+			header {
+				text-align: center;
+			}
+			header * {
+				margin: auto;
+			}
+			.instructions {
+				display: flex;
+				flex-direction: row;
+			}
+			.instructions_title {
+				display: inline-block;
+			}
+			footer {
+				text-align: center;
+			}
+			ol[type="1"] > li::marker {
+				content: "(" counter(list-item, numeric) ") ";
+			}
+			ol[type="a"] > li::marker {
+				content: "(" counter(list-item, lower-alpha) ") ";
+			}
+			ol[type="i"] > li::marker {
+				content: "(" counter(list-item, lower-roman) ")  ";
+			}
+
+			table {
+				border-collapse: collapse;
+				width: 100%;
+			}
+			/* nav styling start */
+			html {
+				scroll-behavior: smooth;
+			}
+			div.page {
+				scroll-margin-top: 80px;
+			}
+			#navToggle {
+				display: none;
+			}
+			nav {
+				position: fixed;
+				top: 15px;
+				left: 50%;
+				transform: translateX(-50%);
+
+				display: flex;
+				gap: 10px;
+
+				padding: 10px 15px;
+				background: rgba(255, 255, 255, 0.8);
+				backdrop-filter: blur(10px);
+
+				border-radius: 50px;
+				box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+
+				z-index: 1000;
+				transition: transform 0.3s ease;
+			}
+
+			/* hide state */
+			nav.hide {
+				transform: translate(-50%, -100px);
+			}
+			nav a {
+				text-decoration: none;
+				color: #333;
+				font-weight: 600;
+
+				padding: 8px 16px;
+				border-radius: 25px;
+
+				transition: all 0.3s ease;
+			}
+
+			/* Hover effect */
+			nav a:hover {
+				background: #ddd;
+			}
+
+			/* Selected page */
+			nav a.active {
+				background: #007bff;
+				color: white;
+			}
+
+			/* Mobile */
+			@media (max-width: 768px) {
+				html,
+				body {
+					margin: 0;
+					padding: 0;
+					overflow-x: hidden;
+				}
+
+				#navToggle {
+					display: block;
+					position: fixed !important;
+					top: 15px;
+					left: 15px;
+					z-index: 99999;
+
+					width: 45px;
+					height: 45px;
+					border: none;
+					border-radius: 50%;
+					background: #007bff;
+					color: white;
+					font-size: 22px;
+					cursor: pointer;
+				}
+
+				nav {
+					position: fixed !important;
+					top: 0 !important;
+					left: -245px !important;
+
+					width: 220px;
+					height: 100vh;
+					height: 100svh;
+
+					transform: none !important;
+					transition: left 0.3s ease;
+
+					display: flex;
+					flex-direction: column;
+					gap: 8px;
+
+					padding: 75px 12px 20px;
+					box-sizing: border-box;
+
+					border-radius: 0;
+					overflow-y: auto;
+					overflow-x: hidden;
+
+					z-index: 99998;
+					background: rgba(255, 255, 255, 0.95);
+					backdrop-filter: blur(10px);
+				}
+
+				nav.show {
+					left: 0 !important;
+				}
+
+				nav a {
+					width: 100%;
+					box-sizing: border-box;
+					padding: 12px 15px;
+					border-radius: 10px;
+					flex-shrink: 0;
+				}
+
+				.page {
+					width: calc(100% - 20px);
+					max-width: 148mm;
+					box-sizing: border-box;
+					padding: 1.5rem;
+				}
+			}
+			/* nav styling end */
