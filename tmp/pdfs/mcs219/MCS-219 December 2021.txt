@@ -1,0 +1,54 @@
+--- PAGE 1 ---
+[2] MCS-219
+(d) What is activity diagram ? Explain its
+MCS-219
+No. of Printed Pages : 3
+purpose with the help of an example. 10
+MASTER OF COMPUTER
+2. (a) What is DFD ? Briefly explain the symbols
+APPLICATIONS (MCA)
+used in DFD. Draw DFD upto level 1 for
+(New)
+“Online Library System”. Make necessary
+Term-End Examination
+assumptions. 12
+December, 2021
+(b) Explain the concepts of abstraction and
+MCS-219 : OBJECT ORIENTED ANALYSIS
+AND DESIGN encapsulation with the help of an example
+for each. 8
+Time : 3 Hours Maximum Marks : 100
+Note :Question No. 1 is compulsory and carries 3. (a) What is use case diagram ? Draw use case
+40 marks. Attempt any three questions from
+diagram for ATM cash withdrawal process.
+the rest.
+10
+1. (a) What is object oriented analysis and
+design ? Explain its advantages. 10 (b) An online library system provides facility
+(b) What is Association ? What are the for online membership on payment of
+different types of association ? Explain
+subscription fee. This system provides
+with the help of an example of each. 10
+facility of access and downloading the
+(c) What is Object Model ? Explain the use of
+books and research articles. Draw class
+object model in “software system
+diagram for this system. Make necessary
+development” with the help of an example.
+assumptions. 10
+10
+P. T. O.
+
+--- PAGE 2 ---
+[3]
+4. (a) Explain mapping of ternary associations to
+database tables with the help of an
+example. 10
+(b) Explain dynamic modeling with the help of
+an example and a suitable diagram. 10
+5. Write short notes on the following : 4×5=20
+(a) Object ID and its advantages
+(b) Collaboration diagram
+(c) Design optimization
+(d) Features of a good object design
+MCS–219

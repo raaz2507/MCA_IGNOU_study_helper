@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Video Lectures</title>
+	<link rel="stylesheet" href="css/index.css?v=20" />
+</head>
+<body>
+	<header class="site-header lecture-page-header">
+		<nav class="top-navigation" aria-label="Main navigation">
+			<a href="index.html">Home</a>
+			<a href="about.html">About</a>
+			<a href="user-guide.html">User Guide</a>
+		</nav>
+		<div class="header-content">
+			<div class="header-title">
+				<p class="dashboard-label">Online Learning</p>
+				<h1 id="lecturePageTitle">Video Lectures</h1>
+				<p id="lecturePageSubtitle">Published MCA video lectures.</p>
+			</div>
+			<a class="primary-link" href="index.html">← Back to Subjects</a>
+		</div>
+	</header>
+
+	<main class="lecture-page">
+		<section class="lecture-toolbar" aria-label="Lecture filters">
+			<label>
+				<span>Search lectures</span>
+				<input id="lectureSearch" type="search" placeholder="Title, unit or teacher..." />
+			</label>
+			<label>
+				<span>Language</span>
+				<select id="lectureLanguageFilter">
+					<option value="">All languages</option>
+					<option>Hindi</option>
+					<option>English</option>
+					<option>Hindi + English</option>
+				</select>
+			</label>
+		</section>
+		<section id="lectureGrid" class="lecture-grid" aria-live="polite"></section>
+	</main>
+
+	<script src="js/theme-config.js"></script>
+	<script type="module" src="js/video-lectures.js"></script>
+	<script type="module" src="js/index-pdf-links.js"></script>
+</body>
+</html>

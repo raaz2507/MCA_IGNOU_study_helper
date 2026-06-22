@@ -1,3 +1,15 @@
+const APP_THEMES = ["light", "dark", "sepia"];
+
+function applyAppTheme(theme) {
+  const selectedTheme = APP_THEMES.includes(theme) ? theme : "light";
+  document.documentElement.dataset.theme = selectedTheme;
+  document.body.classList.toggle("dark", selectedTheme === "dark");
+  localStorage.setItem("study-helper-theme", selectedTheme);
+  return selectedTheme;
+}
+
+applyAppTheme(localStorage.getItem("study-helper-theme") || "light");
+
 class QuestionBankApp {
   constructor() {
     this.manifest = null;
@@ -20,13 +32,30 @@ class QuestionBankApp {
     return params.get("subject") || "mcs_211";
   }
   getQuestionFileUrl(meta) {
-    const basePath = this.manifest?.basePath || "data/";
+    const basePath =
+      this.manifest?.paths?.questions || this.manifest?.basePath || "data/";
     return `${this.subjectFolder}/${basePath}${meta.file}`;
+  }
+  getMediaUrl(item) {
+    if (item.src) {
+      return item.src.startsWith("data/")
+        ? `${this.subjectFolder}/${item.src}`
+        : item.src;
+    }
+    const mediaPath =
+      this.manifest?.paths?.media ||
+      this.manifest?.mediaBasePath ||
+      "data/images/";
+    return `${this.subjectFolder}/${mediaPath}${item.file || ""}`;
   }
   fixMarkdownPaths(md) {
     let text = String(md || "");
 
-    const mediaPath = `${this.subjectFolder}/${this.manifest.mediaBasePath}`;
+    const mediaPath = `${this.subjectFolder}/${
+      this.manifest?.paths?.media ||
+      this.manifest?.mediaBasePath ||
+      "data/images/"
+    }`;
 
     // Markdown images
     text = text.replaceAll("](data/images/", `](${mediaPath}`);
@@ -46,26 +75,22 @@ class QuestionBankApp {
     return html;
   }
   renderMediaItem(item) {
-    switch (item.type) {
+    switch (item.kind || item.type) {
       case "svg":
       case "image":
-        return `
-				<img
-					src="${this.subjectFolder}/${item.src}"
-					class="diagram"
-					alt=""
-				>
-			`;
+        return `<div class="mediaBox" data-media-id="${this.escapeAttr(
+          item.id || "",
+        )}"><img src="${this.escapeAttr(
+          this.getMediaUrl(item),
+        )}" class="diagram" alt="${this.escapeAttr(
+          item.alt || "Question media",
+        )}"></div>`;
 
       case "table":
         return item.html;
 
       case "code":
-        return `
-				<pre>
-					<code>${item.code}</code>
-				</pre>
-			`;
+        return `<pre><code>${this.escapeHtml(item.code || "")}</code></pre>`;
 
       case "flowchart":
         return item.html;
@@ -116,12 +141,42 @@ class QuestionBankApp {
 
       this.updateSubjectInfo();
 
-      this.db = this.manifest.questions || [];
+      this.db = (this.manifest.questions || []).map((q) =>
+        this.normalizeQuestionMeta(q),
+      );
       this.selectedMeta = this.db[0] || null;
     } catch (error) {
       console.error("Manifest load failed:", error);
       this.showError(`Manifest load failed: ${this.manifestPath}`);
     }
+  }
+  normalizeAppearance(item = {}) {
+    if (item.session) return item;
+    const term = item.term
+      ? item.term.charAt(0).toUpperCase() + item.term.slice(1)
+      : "";
+    return {
+      ...item,
+      session: [term, item.year].filter(Boolean).join(" "),
+      paperQuestionNo: item.paperQuestionNo || item.questionNo || "",
+    };
+  }
+  normalizeQuestionMeta(q) {
+    const group = this.manifest?.groups?.[q.groupId] || null;
+    return {
+      ...q,
+      category: q.category || q.classification?.chapterTitle || "",
+      difficulty: String(q.difficulty || "").toLowerCase(),
+      appearedIn: (q.appearedIn || []).map((x) =>
+        this.normalizeAppearance(x),
+      ),
+      relatedQuestions:
+        q.relatedQuestionIds ||
+        q.relatedQuestions ||
+        group?.questionIds?.filter((id) => id !== q.id) ||
+        [],
+      repeatCount: group?.frequency || q.frequency || 1,
+    };
   }
 
   async selectQuestion(id) {
@@ -142,6 +197,14 @@ class QuestionBankApp {
   }
   async loadQuestion(m) {
     if (this.questionCache.has(m.id)) return this.questionCache.get(m.id);
+    if (m.contentStatus === "pending" || m.hasAnswer === false) {
+      return {
+        ...m,
+        question: { markdown: m.title || "" },
+        answers: {},
+        media: [],
+      };
+    }
     const u = this.getQuestionFileUrl(m);
     const r = await fetch(u);
     if (!r.ok) throw new Error(`${r.status}: ${u}`);
@@ -150,9 +213,20 @@ class QuestionBankApp {
       ...m,
       ...q,
       id: q.id || m.id,
-      appearedIn: q.appearedIn || m.appearedIn || [],
-      relatedAppearedIn: q.relatedAppearedIn || m.relatedAppearedIn || [],
-      relatedQuestions: q.relatedQuestions || m.relatedQuestions || [],
+      questionMd: q.question?.markdown || q.questionMd || "",
+      appearedIn: (q.appearedIn || m.appearedIn || []).map((x) =>
+        this.normalizeAppearance(x),
+      ),
+      relatedAppearedIn:
+        q.relatedAppearedIn?.length > 0
+          ? q.relatedAppearedIn
+          : m.relatedAppearedIn || [],
+      relatedQuestions:
+        q.relatedQuestionIds?.length > 0
+          ? q.relatedQuestionIds
+          : q.relatedQuestions?.length > 0
+            ? q.relatedQuestions
+            : m.relatedQuestions || [],
       marks: q.marks ?? m.marks,
       category: q.category || m.category,
       difficulty: q.difficulty || m.difficulty,
@@ -179,7 +253,12 @@ class QuestionBankApp {
     this.updateStats();
   }
   getRepeatCount(q) {
-    return q.relatedAppearedIn?.length || q.appearedIn?.length || 1;
+    return (
+      q.repeatCount ||
+      q.relatedAppearedIn?.length ||
+      q.appearedIn?.length ||
+      1
+    );
   }
   repeatLabel(q) {
     const c = this.getRepeatCount(q);
@@ -211,8 +290,11 @@ class QuestionBankApp {
         q.id,
         q.title,
         q.question,
+        q.question?.markdown,
         q.questionMd,
         q.category,
+        q.classification?.chapterTitle,
+        q.classification?.topicTitle,
         q.difficulty,
         ...(q.tags || []),
         ...(q.appearedIn || []).map(
@@ -258,7 +340,12 @@ class QuestionBankApp {
       title =
         q.title || q.question || this.stripMarkdown(q.questionMd || "") || q.id,
       active = this.selectedMeta?.id === q.id;
-    return `<div class="qcard ${active ? "active" : ""}" data-id="${this.escapeAttr(q.id)}"><div class="qtop"><span class="badge">${i + 1}</span><span class="badge green">${this.repeatLabel(q)}</span><span class="badge orange">${this.escapeHtml(q.marks || "")} Marks</span></div><h3>${this.escapeHtml(title)}</h3><div class="meta"><span>${this.escapeHtml(q.category || "")}</span><span>•</span><span>${this.escapeHtml(sessions)}</span><span>•</span><span>${this.escapeHtml(q.difficulty || "")}</span></div></div>`;
+    const tags = (q.tags || [])
+      .slice(0, 4)
+      .map((tag) => `<span class="tag">${this.escapeHtml(tag)}</span>`)
+      .join("");
+    const marksLabel = q.marks == null ? "Marks pending" : `${q.marks} Marks`;
+    return `<div class="qcard ${active ? "active" : ""}" data-id="${this.escapeAttr(q.id)}"><div class="qtop"><span class="badge">${i + 1}</span><span class="badge green">${this.repeatLabel(q)}</span><span class="badge orange">${this.escapeHtml(marksLabel)}</span></div><h3>${this.escapeHtml(title)}</h3><div class="meta"><span>${this.escapeHtml(q.category || "")}</span><span>•</span><span>${this.escapeHtml(sessions)}</span><span>•</span><span>${this.escapeHtml(q.difficulty || "")}</span></div><div class="tagList">${tags}</div></div>`;
   }
   renderDetail() {
     const p = this.$("#detailPanel");
@@ -269,9 +356,19 @@ class QuestionBankApp {
       return;
     }
     const q = this.selectedQuestion,
-      questionMd = q.questionMd || q.question || "",
+      questionMd = q.question?.markdown || q.questionMd || q.question || "",
       answerMd = this.getAnswerMd(q);
-    p.innerHTML = `<div class="studyPage"><div class="paperHeader"><span class="badge">${this.escapeHtml(q.id)}</span><span class="divider">|</span><span class="badge orange">${this.escapeHtml(q.marks || "")} Marks</span><span class="divider">|</span><span class="badge green">${this.repeatLabel(q)}</span><span class="divider">|</span><span class="badge">${this.escapeHtml(q.difficulty || "")}</span></div><section class="paperQuestion markdown-body"><div class="questionTitle">Q.</div>${this.renderMarkdown(questionMd)}${this.renderMedia(q.media || [], "question")}</section><section class="paperHistory"><h3>Asked In Previous Papers</h3><div class="yearList">${this.renderAppearedIn(q)}</div></section><div class="studyToolbar"><div class="toolrow"><span>Answer Language:</span><button id="detailEn" class="${this.lang === "english" ? "active" : ""}">English</button><button id="detailHi" class="${this.lang === "hinglish" ? "active" : ""}">Hinglish</button><span class="push">Answer Mode:</span><button id="shortBtn" class="${this.answerMode === "short" ? "active" : ""}">Short</button><button id="examBtn" class="${this.answerMode === "exam" ? "active" : ""}">Exam</button><button id="detailedBtn" class="${this.answerMode === "detailed" ? "active" : ""}">Detailed</button></div></div><section class="answerPaper markdown-body"><h2 class="answerTitle">Answer (${this.lang === "english" ? "English" : "Hinglish"})</h2>${this.renderMarkdown(answerMd || "Answer अभी add नहीं है।")}${this.renderMedia(q.media || [], "answer")}</section>${this.renderRelatedQuestions(q)}<div class="bottomActions"><button class="done" id="doneBtn">${this.state.done.includes(q.id) ? "✓ Completed" : "Mark as Completed"}</button><button class="rev" id="revBtn">${this.state.revision.includes(q.id) ? "★ In Revision" : "Add to Revision"}</button><button class="book" id="bookBtn">${this.state.bookmarks.includes(q.id) ? "🔖 Bookmarked" : "Bookmark"}</button></div></div>`;
+    const questionWithMedia = this.replaceMediaPlaceholders(
+      questionMd,
+      q.media || [],
+    );
+    const tags = (q.tags || [])
+      .map((tag) => `<span class="tag">${this.escapeHtml(tag)}</span>`)
+      .join("");
+    const marksLabel = q.marks == null ? "Marks pending" : `${q.marks} Marks`;
+    const questionClass =
+      q.id === "MCS211-Q001" ? " notebookQuestion" : "";
+    p.innerHTML = `<div class="studyPage"><div class="paperHeader"><span class="badge">${this.escapeHtml(q.id)}</span><span class="divider">|</span><span class="badge orange">${this.escapeHtml(marksLabel)}</span><span class="divider">|</span><span class="badge green">${this.repeatLabel(q)}</span><span class="divider">|</span><span class="badge">${this.escapeHtml(q.difficulty || "")}</span></div><div class="tagList detailTags">${tags}</div><section class="paperQuestion markdown-body${questionClass}"><div class="questionTitle">Q.</div>${this.renderMarkdown(questionWithMedia)}${this.renderMedia(q.media || [], "question", true)}</section><section class="paperHistory"><h3>Asked In Previous Papers</h3><div class="yearList">${this.renderAppearedIn(q)}</div></section><div class="studyToolbar"><div class="toolrow"><span>Answer Language:</span><button id="detailEn" class="${this.lang === "english" ? "active" : ""}">English</button><button id="detailHi" class="${this.lang === "hinglish" ? "active" : ""}">Hinglish</button><span class="push">Answer Mode:</span><button id="shortBtn" class="${this.answerMode === "short" ? "active" : ""}">Short</button><button id="examBtn" class="${this.answerMode === "exam" ? "active" : ""}">Exam</button><button id="detailedBtn" class="${this.answerMode === "detailed" ? "active" : ""}">Detailed</button></div></div><section class="answerPaper markdown-body"><h2 class="answerTitle">Answer (${this.lang === "english" ? "English" : "Hinglish"})</h2>${this.renderMarkdown(answerMd || "Answer अभी add नहीं है।")}${this.renderMedia(q.media || [], "answer")}</section>${this.renderRelatedQuestions(q)}<div class="bottomActions"><button class="done" id="doneBtn">${this.state.done.includes(q.id) ? "✓ Completed" : "Mark as Completed"}</button><button class="rev" id="revBtn">${this.state.revision.includes(q.id) ? "★ In Revision" : "Add to Revision"}</button><button class="book" id="bookBtn">${this.state.bookmarks.includes(q.id) ? "🔖 Bookmarked" : "Bookmark"}</button></div></div>`;
     this.bindDetailEvents();
   }
   renderAppearedIn(q) {
@@ -306,6 +403,9 @@ class QuestionBankApp {
     return `<section class="relatedList"><h3>Related Questions</h3><div class="yearList">${items}</div></section>`;
   }
   getAnswerMd(q) {
+    const languageCode = this.lang === "english" ? "en" : "hi-en";
+    const modern = q.answers?.[languageCode] || {};
+    if (modern[this.answerMode]) return modern[this.answerMode];
     const a = q.answer?.[this.lang] || {},
       key = `${this.answerMode}Md`;
     return a[key] || a.examMd || a.exam || a.shortMd || a.short || "";
@@ -340,12 +440,17 @@ class QuestionBankApp {
       .replace(/\n/g, "<br>");
     return `<p>${h}</p>`;
   }
-  renderMedia(items = [], place = "question") {
+  renderMedia(items = [], place = "question", skipPlaceholderMedia = false) {
     return items
-      .filter((x) => x.placement === place)
+      .filter(
+        (x) =>
+          (x.placement || x.usage) === place &&
+          (!skipPlaceholderMedia || !x.id),
+      )
       .map((x) => {
-        if (["image", "svg", "code-image"].includes(x.type))
-          return `<div class="mediaBox"><img src="${this.escapeAttr(x.src)}" alt="${this.escapeAttr(x.alt || "Question diagram")}" class="diagram" onerror="this.outerHTML='<div class=&quot;imageError&quot;>Image not found: ${this.escapeAttr(x.src)}</div>'"></div>`;
+        const type = x.kind || x.type;
+        if (["image", "svg", "code-image"].includes(type))
+          return `<div class="mediaBox"><img src="${this.escapeAttr(this.getMediaUrl(x))}" alt="${this.escapeAttr(x.alt || "Question diagram")}" class="diagram"></div>`;
         if (["table", "code", "math", "html"].includes(x.type))
           return `<div class="mediaBox">${x.html || ""}</div>`;
         return "";
@@ -425,9 +530,12 @@ class QuestionBankApp {
     this.$("#langHi")?.addEventListener("click", () =>
       this.setLang("hinglish"),
     );
-    this.$("#themeBtn")?.addEventListener("click", () =>
-      document.body.classList.toggle("dark"),
-    );
+    this.$("#themeBtn")?.addEventListener("click", () => {
+      const currentTheme = document.documentElement.dataset.theme || "light";
+      const nextTheme =
+        APP_THEMES[(APP_THEMES.indexOf(currentTheme) + 1) % APP_THEMES.length];
+      applyAppTheme(nextTheme);
+    });
     this.$("#resetBtn")?.addEventListener("click", () => this.resetFilters());
   }
   resetFilters() {

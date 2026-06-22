@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Admin | IGNOU MCA Resource Center</title>
+	<link rel="stylesheet" href="css/index.css?v=8" />
+</head>
+
+<body class="auth-pending" data-allowed-roles="admin">
+	<header class="site-header dashboard-header">
+		<div class="header-content">
+			<div class="header-title">
+				<p class="dashboard-label">Admin Only</p>
+				<h1>Administration</h1>
+				<p>Signed in as <strong data-user-name></strong> (<span data-user-role></span>).</p>
+			</div>
+
+			<button type="button" class="logout-button" data-logout>Logout</button>
+		</div>
+	</header>
+
+	<main class="dashboard-page">
+		<section class="dashboard-panel">
+			<h2>Role Hierarchy</h2>
+			<ol>
+				<li>Admin — Admin page and Dashboard access</li>
+				<li>Editor — Dashboard access</li>
+				<li>User — Public study pages only</li>
+			</ol>
+		</section>
+	</main>
+
+	<script src="js/theme-config.js"></script>
+	<script type="module" src="js/protected-page.js"></script>
+	<script type="module" src="js/index-pdf-links.js"></script>
+</body>
+
+</html>

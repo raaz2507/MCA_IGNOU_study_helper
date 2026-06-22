@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>About | IGNOU MCA Resource Center</title>
+	<link rel="stylesheet" href="css/index.css?v=23" />
+</head>
+
+<body>
+	<header class="site-header">
+		<nav class="top-navigation" aria-label="Main navigation">
+			<a href="index.html">Home</a>
+			<a href="about.html" class="active" aria-current="page">About</a>
+			<a href="user-guide.html">User Guide</a>
+		</nav>
+
+		<div class="header-content">
+			<div class="header-title">
+				<h1>About This Study Helper</h1>
+				<p>A simple resource center for IGNOU MCA students.</p>
+			</div>
+
+			<div class="theme-switcher" role="group" aria-label="Choose page theme">
+				<button type="button" class="theme-option" data-theme="light">☀ Light</button>
+				<button type="button" class="theme-option" data-theme="dark">☾ Dark</button>
+				<button type="button" class="theme-option" data-theme="sepia">◐ Sepia</button>
+			</div>
+		</div>
+	</header>
+
+	<main class="info-page">
+		<article class="info-card">
+			<h2>Purpose</h2>
+			<p>This website keeps semester-wise question papers, practical papers, study material and revision resources together in one place.</p>
+
+			<h2>Organization</h2>
+			<p>Resources are arranged by semester and subject so students can quickly find the material they need.</p>
+
+			<h2>Disclaimer</h2>
+			<p>This is an independent student study helper and is not an official IGNOU application or website. IGNOU name and course references are used only to organize educational resources.</p>
+
+			<h2>Developer</h2>
+			<p>This study helper is developed and maintained by <strong>Rajaanha</strong>.</p>
+		</article>
+
+		<section class="contributors-section" aria-labelledby="contributorsTitle">
+			<div class="section-heading">
+				<p class="dashboard-label">People behind the resources</p>
+				<h2 id="contributorsTitle">Contributors</h2>
+			</div>
+			<div id="contributorsGrid" class="contributors-grid"></div>
+			<p id="contributorsEmpty" class="contributors-empty" hidden>No contributors have been added yet.</p>
+		</section>
+	</main>
+
+	<script src="js/theme-config.js"></script>
+	<script type="module" src="js/index-pdf-links.js"></script>
+	<script type="module" src="js/about-contributors.js"></script>
+</body>
+
+</html>

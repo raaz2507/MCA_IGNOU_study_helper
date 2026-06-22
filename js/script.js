@@ -1,3 +1,8 @@
+const sharedTheme = localStorage.getItem("study-helper-theme");
+if (["light", "dark", "sepia"].includes(sharedTheme)) {
+	document.documentElement.dataset.theme = sharedTheme;
+}
+
 /*
         const headers =document.getElementsByTagName("header");
         [...headers].forEach(header=>{
@@ -43,7 +48,7 @@ pages.forEach((page, index) => {
 	}
 
 	const anchor = document.createElement("a");
-	anchor.textContent = `paper${page.dataset.set || index + 1}`;
+	anchor.textContent = `Paper ${page.dataset.set || index + 1}`;
 	anchor.href = `#${page.id}`;
 
 	fragment.append(anchor);
@@ -90,9 +95,11 @@ window.addEventListener("scroll", () => {
 
 	links.forEach((link) => {
 		link.classList.remove("active");
+		link.removeAttribute("aria-current");
 
 		if (link.getAttribute("href") === `#${current}`) {
 			link.classList.add("active");
+			link.setAttribute("aria-current", "page");
 		}
 	});
 
@@ -113,5 +120,7 @@ window.addEventListener("scroll", () => {
 
 	lastScroll = currentScroll;
 });
+
+window.dispatchEvent(new Event("scroll"));
 
 /* active nav script end */

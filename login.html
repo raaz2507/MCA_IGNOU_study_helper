@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Login | IGNOU MCA Resource Center</title>
+	<link rel="stylesheet" href="css/index.css?v=22" />
+</head>
+
+<body>
+	<header class="site-header dashboard-header">
+		<div class="header-content">
+			<div class="header-title">
+				<p class="dashboard-label">Secure Access</p>
+				<h1>Account Login</h1>
+				<p>Sign in using an Admin, Editor or User account.</p>
+			</div>
+		</div>
+	</header>
+
+	<main class="login-page">
+		<section class="login-card">
+			<form id="loginForm" class="login-form">
+				<label for="username">Username</label>
+				<input id="username" name="username" type="text" autocomplete="username" required />
+
+				<label for="password">Password</label>
+				<div class="password-input-wrap">
+					<input id="password" name="password" type="password" autocomplete="current-password" required />
+					<button
+						id="passwordToggle"
+						class="password-toggle"
+						type="button"
+						aria-label="Show password"
+						aria-controls="password"
+						aria-pressed="false"
+					>
+						<span class="password-eye" aria-hidden="true"></span>
+					</button>
+				</div>
+
+				<button type="submit">Login</button>
+				<p id="loginMessage" class="login-message" aria-live="polite"></p>
+			</form>
+
+			<div class="demo-accounts">
+				<h2>Demo Accounts</h2>
+				<ul>
+					<li><strong>Admin:</strong> admin / admin123</li>
+					<li><strong>Editor:</strong> editor / editor123</li>
+					<li><strong>User:</strong> user / user123</li>
+				</ul>
+			</div>
+		</section>
+	</main>
+
+	<script type="module" src="js/login.js"></script>
+</body>
+
+</html>
