@@ -1636,6 +1636,50 @@ html[data-theme="dark"] .contributor-card-topbar {
 	font-size: 0.78rem;
 }
 
+.share-gyanpath {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	max-width: 390px;
+	padding: 12px;
+	background: var(--soft-background);
+	border: 1px solid var(--item-border);
+	border-radius: 16px;
+}
+
+.share-gyanpath img {
+	flex: 0 0 auto;
+	width: 112px;
+	height: 112px;
+	padding: 5px;
+	background: #fff;
+	border-radius: 10px;
+}
+
+.share-gyanpath p {
+	margin: 5px 0 9px;
+}
+
+.share-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+}
+
+.share-links a {
+	padding: 7px 10px;
+	color: var(--app-primary-text);
+	background: var(--app-primary);
+	border-radius: 9px;
+	text-decoration: none;
+	font-size: 0.78rem;
+	font-weight: 700;
+}
+
+.share-links a:hover {
+	transform: translateY(-1px);
+}
+
 .footer-navigation {
 	display: flex;
 	flex-wrap: wrap;
@@ -2658,6 +2702,12 @@ html[data-theme="sepia"] .card {
 		align-items: flex-start;
 		flex-direction: column;
 		padding: 20px;
+	}
+
+	.share-gyanpath {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: none;
 	}
 
 	.footer-navigation {
